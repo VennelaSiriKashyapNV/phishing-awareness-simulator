@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<!-- saved from url=(0042)file:///C:/Users/HP/Downloads/index_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Awareness Simulator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f1117;color:#e1e4e8;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:2rem 1rem}
+.header{text-align:center;margin-bottom:2rem}
+.header h1{font-size:28px;font-weight:700;color:#fff;margin-bottom:8px}
+.header p{font-size:15px;color:#8b949e}
+.shield{font-size:48px;margin-bottom:12px}
+.score-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.score-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;text-align:center}
+.score-box .label{font-size:12px;color:#8b949e;margin-bottom:4px}
+.score-box .val{font-size:22px;font-weight:700;color:#fff}
+.progress-wrap{margin-bottom:1.5rem}
+.progress-bar{background:#21262d;border-radius:99px;height:8px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#238636,#2ea043);border-radius:99px;transition:width 0.4s}
+.progress-label{font-size:13px;color:#8b949e;text-align:center}
+.email-card{background:#161b22;border:1px solid #30363d;border-radius:12px;margin-bottom:1.25rem;overflow:hidden}
+.email-meta{background:#0d1117;border-bottom:1px solid #30363d;padding:1rem 1.25rem}
+.email-row{display:flex;gap:8px;margin-bottom:4px;font-size:13px}
+.email-row:last-child{margin-bottom:0}
+.email-row .lbl{color:#8b949e;min-width:64px}
+.email-row .val{color:#e1e4e8;font-weight:500;word-break:break-all}
+.email-subject-line{font-size:15px;font-weight:600;color:#fff;margin-top:10px}
+.email-body{padding:1.25rem;font-size:14px;color:#c9d1d9;line-height:1.8;white-space:pre-line}
+.diff-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.5px}
+.diff-easy{background:#0d4429;color:#3fb950;border:1px solid #238636}
+.diff-medium{background:#3d2b00;color:#d29922;border:1px solid #9e6a03}
+.diff-hard{background:#3d0f0f;color:#f85149;border:1px solid #da3633}
+.tip-box{background:#0d1117;border:1px solid #1f6feb;border-radius:10px;padding:12px 16px;margin-bottom:1rem;font-size:13px;color:#79c0ff;line-height:1.6}
+.tip-box strong{color:#58a6ff}
+.question{font-size:16px;font-weight:600;color:#fff;text-align:center;margin-bottom:1rem}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.btn-safe{background:#0d4429;color:#3fb950;border:2px solid #238636;border-radius:10px;padding:16px;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-safe:hover:not(:disabled){background:#1a5c35;transform:translateY(-1px)}
+.btn-phish{background:#3d0f0f;color:#f85149;border:2px solid #da3633;border-radius:10px;padding:16px;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-phish:hover:not(:disabled){background:#5a1010;transform:translateY(-1px)}
+.btn-safe:disabled,.btn-phish:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.result-box{border-radius:12px;padding:1.25rem;margin-bottom:1rem;display:none}
+.result-correct{background:#0d4429;border:1px solid #238636}
+.result-wrong{background:#3d0f0f;border:1px solid #da3633}
+.result-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.result-correct .result-title{color:#3fb950}
+.result-wrong .result-title{color:#f85149}
+.result-desc{font-size:13px;color:#8b949e;margin-bottom:10px}
+.flags-list{margin-top:12px}
+.flag-item{display:flex;gap:10px;margin-bottom:8px;font-size:13px;color:#c9d1d9;align-items:flex-start;line-height:1.5}
+.flag-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.dot-red{background:#f85149}
+.dot-green{background:#3fb950}
+.next-btn{width:100%;background:#1f6feb;color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;display:none;transition:background 0.2s}
+.next-btn:hover{background:#388bfd}
+.final-screen{text-align:center;padding:2rem 0;display:none}
+.final-icon{font-size:64px;margin-bottom:1rem}
+.final-score{font-size:64px;font-weight:700;color:#fff;line-height:1}
+.final-out{font-size:18px;color:#8b949e;margin-bottom:1.5rem}
+.final-msg{font-size:15px;color:#c9d1d9;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;line-height:1.7;text-align:left}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.5rem}
+.summary-item{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;text-align:left;font-size:13px}
+.summary-item .si-title{font-weight:600;margin-bottom:4px}
+.si-correct{color:#3fb950;border-color:#238636}
+.si-wrong{color:#f85149;border-color:#da3633}
+.restart-btn{background:#21262d;color:#e1e4e8;border:1px solid #30363d;border-radius:10px;padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.2s}
+.restart-btn:hover{background:#30363d}
+.edu-section{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:1.5rem;margin-top:2rem}
+.edu-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.edu-card{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:12px}
+.edu-card .ec-title{font-size:13px;font-weight:600;color:#58a6ff;margin-bottom:4px}
+.edu-card .ec-body{font-size:12px;color:#8b949e;line-height:1.6}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:4px;margin-bottom:4px}
+.tag-phish{background:#3d0f0f;color:#f85149;border:1px solid #da3633}
+.tag-safe{background:#0d4429;color:#3fb950;border:1px solid #238636}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="shield">🛡️</div>
+  <h1>Phishing Awareness Simulator</h1>
+  <p>Can you spot the phishing emails? Test your skills across 10 real-world scenarios.</p>
+</div>
+
+<div id="game">
+  <div class="score-bar">
+    <div class="score-box"><div class="label">Score</div><div class="val" id="score-val">0</div></div>
+    <div class="score-box"><div class="label">Email</div><div class="val" id="email-num">1/10</div></div>
+    <div class="score-box"><div class="label">Correct</div><div class="val" id="correct-val">0</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-label">Email 1 of 10</div>
+  </div>
+
+  <div class="email-card">
+    <div class="email-meta">
+      <div class="email-row"><span class="lbl">From:</span><span class="val" id="e-from">security@paypa1-support.com</span></div>
+      <div class="email-row"><span class="lbl">To:</span><span class="val" id="e-to">user@gmail.com</span></div>
+      <div class="email-subject-line" id="e-subject">URGENT: Your PayPal Account Has Been Suspended!</div>
+    </div>
+    <div class="email-body" id="e-body">Dear Customer,
+
+We have detected suspicous activity on your PayPal acccount. Your account has been temporarly suspended for your protection.
+
+You must verify your informaton within 24 hours or your account will be PERMANENTLY DELETED.
+
+Click below to restore your account immediately:
+http://paypal-secure-login.xyz/verify-account
+
+You will need to provide:
+• Your PayPal password
+• Credit card number
+• OTP sent to your phone
+
+Act immediately. This is your FINAL WARNING.
+
+Regards,
+PayPal Security Team</div>
+  </div>
+
+  <div class="tip-box" id="tip-box">💡 Hint: Look very carefully at the sender email address — is every letter in the domain correct?</div>
+  <div id="e-diff"><span class="diff-badge diff-easy">easy difficulty</span></div>
+
+  <p class="question">Is this email safe or a phishing attempt?</p>
+  <div class="btn-row">
+    <button class="btn-safe" onclick="answer(&#39;safe&#39;)">✅ Safe Email</button>
+    <button class="btn-phish" onclick="answer(&#39;phishing&#39;)">🚨 Phishing!</button>
+  </div>
+
+  <div class="result-box" id="result-box" style="display: none;">
+    <div class="result-title" id="result-title"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <div class="flags-list" id="flags-list"></div>
+  </div>
+
+  <button class="next-btn" id="next-btn" onclick="nextEmail()" style="display: none;">Next Email →</button>
+</div>
+
+<div class="final-screen" id="final-screen">
+  <div class="final-icon" id="final-icon"></div>
+  <div class="final-score" id="final-score"></div>
+  <div class="final-out">out of 10 correct</div>
+  <div class="final-msg" id="final-msg"></div>
+  <div class="summary-grid" id="summary-grid"></div>
+  <button class="restart-btn" onclick="restart()">🔄 Try Again</button>
+</div>
+
+<div class="edu-section">
+  <div class="edu-title">📚 Golden Rules to Spot Phishing</div>
+  <div class="edu-grid">
+    <div class="edu-card"><div class="ec-title">Check the sender domain</div><div class="ec-body">Always look at the email address after @. Attackers use domains like paypa1.com or amazon-support.net instead of the real one.</div></div>
+    <div class="edu-card"><div class="ec-title">Never trust urgency</div><div class="ec-body">Phrases like "Act NOW", "24 hours", "FINAL WARNING" are psychological tricks. Real companies give you time and multiple notices.</div></div>
+    <div class="edu-card"><div class="ec-title">Hover before you click</div><div class="ec-body">Always hover your mouse over a link before clicking. The real URL appears at the bottom of your browser. If it looks wrong — don't click.</div></div>
+    <div class="edu-card"><div class="ec-title">No company asks for passwords</div><div class="ec-body">No legitimate company — ever — will ask for your password, ATM PIN, or OTP via email. This is always a phishing attempt.</div></div>
+    <div class="edu-card"><div class="ec-title">Look for your real name</div><div class="ec-body">Real companies use your actual name. "Dear Customer", "Dear User", or "Dear Valued Member" means they don't know who you are.</div></div>
+    <div class="edu-card"><div class="ec-title">Spot spelling mistakes</div><div class="ec-body">Professional companies have proofreaders. Typos, grammar errors, or odd phrasing in an official email is a major red flag.</div></div>
+    <div class="edu-card"><div class="ec-title">Jobs never need payment</div><div class="ec-body">No real employer ever asks you to pay a registration fee, security deposit, or processing fee to get a job offer. Always a scam.</div></div>
+    <div class="edu-card"><div class="ec-title">When in doubt — verify directly</div><div class="ec-body">Never use links or numbers from a suspicious email. Go directly to the official website by typing it in your browser yourself.</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const emails=[
+{from:"security@paypa1-support.com",to:"user@gmail.com",subject:"URGENT: Your PayPal Account Has Been Suspended!",body:`Dear Customer,
+
+We have detected suspicous activity on your PayPal acccount. Your account has been temporarly suspended for your protection.
+
+You must verify your informaton within 24 hours or your account will be PERMANENTLY DELETED.
+
+Click below to restore your account immediately:
+http://paypal-secure-login.xyz/verify-account
+
+You will need to provide:
+• Your PayPal password
+• Credit card number
+• OTP sent to your phone
+
+Act immediately. This is your FINAL WARNING.
+
+Regards,
+PayPal Security Team`,type:"phishing",diff:"easy",tip:"💡 Hint: Look very carefully at the sender email address — is every letter in the domain correct?",flags:[{d:"red",t:'Fake domain — "paypa1" uses the number 1 instead of letter L (classic trick)'},{d:"red",t:'Generic greeting — "Dear Customer" instead of your real name'},{d:"red",t:'Spelling mistakes — "suspicous", "acccount", "temporarly", "informaton"'},{d:"red",t:'Extreme urgency — "PERMANENTLY DELETED in 24 hours"'},{d:"red",t:'Suspicious link — .xyz domain, not paypal.com'},{d:"red",t:'Asking for password — no legitimate company ever asks for this via email'}]},
+
+{from:"no-reply@accounts.google.com",to:"vennelasirikashyap@gmail.com",subject:"Security alert for your Google Account",body:`Hi Vennela,
+
+We noticed a new sign-in to your Google Account on a Windows device.
+
+Date: June 20, 2026
+Location: Bengaluru, India
+Device: Chrome on Windows
+
+If this was you, you don't need to do anything.
+
+If this wasn't you, someone else might have access to your account. Check your account activity here:
+https://myaccount.google.com/security
+
+Google will never ask for your password in an email.
+
+The Google Accounts Team
+Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043`,type:"safe",diff:"easy",tip:"💡 Hint: Does this email ask you to do anything urgent or provide sensitive information?",flags:[{d:"green",t:'Real domain — @accounts.google.com is the official Google domain'},{d:"green",t:'Personal greeting — uses your actual name "Vennela"'},{d:"green",t:'No urgency or threats — calm informational tone'},{d:"green",t:'Real link — goes to myaccount.google.com (official Google domain)'},{d:"green",t:'Transparency — "Google will never ask for your password in an email"'},{d:"green",t:'Real physical address included at the bottom of the email'}]},
+
+{from:"alerts@sbi-secure-banking.net",to:"user@gmail.com",subject:"[IMPORTANT] Your SBI Account KYC Expired — Act Now!",body:`Dear Valued Customer,
+
+Your State Bank of India KYC documents have EXPIRED. As per RBI guidelines your account will be BLOCKED within 48 hours if KYC is not updated immediately.
+
+To avoid account blockage update your KYC now:
+http://sbi-kyc-update.net/verify
+
+Keep the following details ready:
+• Aadhaar Card Number
+• PAN Card Number
+• Net Banking Password
+• ATM PIN
+
+This is an automated message. Do not reply.
+
+Regards,
+SBI Customer Care
+State Bank of India`,type:"phishing",diff:"medium",tip:"💡 Hint: Real Indian banks communicate KYC updates through official branches or registered post — not email links asking for your ATM PIN.",flags:[{d:"red",t:'Fake domain — sbi-secure-banking.net, not sbi.co.in (official SBI domain)'},{d:"red",t:'Fake authority — mentioning "RBI guidelines" to sound official and scary'},{d:"red",t:'Urgency threat — "BLOCKED within 48 hours"'},{d:"red",t:'Suspicious link — sbi-kyc-update.net is not an official SBI domain'},{d:"red",t:'Asking for ATM PIN — SBI will NEVER ask for your ATM PIN via email ever'},{d:"red",t:'Asking for net banking password — banks never request passwords via email'}]},
+
+{from:"order-update@amazon.in",to:"vennelasirikashyap@gmail.com",subject:"Your Amazon order has been delivered!",body:`Hello Vennela,
+
+Great news! Your order has been delivered.
+
+Order #402-8765432-1234567
+Item: boAt Rockerz 450 Bluetooth Headphones
+Delivered: June 20, 2026 at 2:30 PM
+Delivered to: Your home address, Bengaluru
+
+We hope you enjoy your purchase! If you have any issues with your order, visit:
+https://www.amazon.in/orders
+
+You can also leave a review to help other customers.
+
+We never ask for payment information via email.
+
+Thank you for shopping with us.
+Amazon Customer Service
+Amazon India`,type:"safe",diff:"medium",tip:"💡 Hint: Does this email ask you to click a suspicious link or provide any personal information?",flags:[{d:"green",t:'Real domain — @amazon.in is the official Amazon India domain'},{d:"green",t:'Personal greeting — uses your actual name "Vennela"'},{d:"green",t:'Specific order details — real order ID and exact item name'},{d:"green",t:'No urgency or threats — purely informational update'},{d:"green",t:'Real link — goes to amazon.in/orders (official Amazon domain)'},{d:"green",t:'Clear disclaimer — "We never ask for payment information via email"'}]},
+
+{from:"billing@netflix-payments.com",to:"user@gmail.com",subject:"Your Netflix membership will end today",body:`Hi,
+
+We were unable to process your payment for your Netflix subscription.
+
+Your account will be cancelled TODAY unless you update your payment method immediately.
+
+Your plan: Premium (₹649/month)
+Payment failed: June 20, 2026
+
+Update your payment now:
+https://netflix-billing-update.com/payment
+
+This offer expires in 3 hours. After this your data will be permanently erased.
+
+Netflix Support Team
+© 2026 Netflix, Inc.`,type:"phishing",diff:"hard",tip:"💡 Hint: This one looks convincing. Focus on the sender domain and link URL very carefully — and notice what is missing.",flags:[{d:"red",t:'Fake domain — netflix-payments.com is not netflix.com (real Netflix domain)'},{d:"red",t:'Extreme time pressure — "expires in 3 hours" to prevent you from thinking'},{d:"red",t:'Vague greeting — just "Hi" with no name (mass phishing email)'},{d:"red",t:'Suspicious link — netflix-billing-update.com is not an official Netflix domain'},{d:"red",t:'False scare — "data will be permanently erased" is fabricated'},{d:"red",t:'Missing account details — real billing emails show last 4 digits of card and your full name'}]},
+
+{from:"hr@google-careers-hiring.com",to:"user@gmail.com",subject:"You have been selected for Google Job Offer — Congratulations!",body:`Dear Candidate,
+
+Congratulations! You have been SELECTED for a Software Engineer position at Google India!
+
+Salary: ₹45,00,000 per annum
+Location: Bengaluru, India
+Start Date: Immediate joining
+
+To confirm your position please pay a refundable registration fee of ₹2,999 within 24 hours.
+
+Pay here: http://google-hiring-portal.xyz/register
+
+Also send us:
+• Aadhaar Card copy
+• PAN Card copy
+• Bank account number and IFSC
+
+This offer expires in 24 hours.
+
+HR Team
+Google India Hiring`,type:"phishing",diff:"hard",tip:"💡 Hint: Would Google email you out of nowhere offering a job and then ask you to PAY money to confirm it?",flags:[{d:"red",t:'Fake domain — google-careers-hiring.com is NOT google.com'},{d:"red",t:'Too good to be true — high-paying job offer with no interviews at all'},{d:"red",t:'ASKING FOR MONEY — legitimate companies NEVER charge a fee to join them'},{d:"red",t:'Identity theft — asking for Aadhaar, PAN, and bank details upfront'},{d:"red",t:'Fake urgency — "expires in 24 hours" stops you from verifying it'},{d:"red",t:'Suspicious payment link — .xyz domain used to collect your payment'}]},
+
+{from:"support@microsoft-account-verify.com",to:"user@gmail.com",subject:"Your Microsoft account will be locked in 12 hours",body:`Dear Microsoft User,
+
+Our security system has flagged unusual sign-in attempts on your Microsoft account.
+
+To prevent unauthorized access your account will be LOCKED in 12 hours.
+
+Verify your account now to avoid losing access to:
+• Outlook emails
+• OneDrive files (500GB)
+• Microsoft 365 subscription
+
+Click here to verify:
+http://microsoftaccountsecure.net/verify-now
+
+Enter your:
+• Microsoft email address
+• Account password
+• Recovery phone number
+
+Failure to verify will result in permanent account deletion.
+
+Microsoft Security Team`,type:"phishing",diff:"medium",tip:"💡 Hint: Microsoft's official domain is microsoft.com — check every part of this sender address carefully.",flags:[{d:"red",t:'Fake domain — microsoft-account-verify.com is not microsoft.com'},{d:"red",t:'Generic greeting — "Dear Microsoft User" instead of your real name'},{d:"red",t:'Scare tactic — listing all files and emails you will lose'},{d:"red",t:'Suspicious link — microsoftaccountsecure.net is not Microsoft'},{d:"red",t:'Asking for password — Microsoft NEVER asks for passwords via email'},{d:"red",t:'Extreme threat — "permanent account deletion" to create panic'}]},
+
+{from:"noreply@github.com",to:"vennelasirikashyap@gmail.com",subject:"[GitHub] Please verify your email address",body:`Hey VennelaSiriKashyapNV,
+
+We need to verify your email address to continue using GitHub.
+
+This verification was requested for your account VennelaSiriKashyapNV on June 20, 2026 at 3:45 PM IST.
+
+Verify your email address by clicking the link below — this link expires in 24 hours:
+https://github.com/users/VennelaSiriKashyapNV/confirm_email/abc123token
+
+If you did not request this, you can safely ignore this email.
+
+Thanks,
+The GitHub Team
+
+You're receiving this email because you recently registered on GitHub or changed your email address.`,type:"safe",diff:"hard",tip:"💡 Hint: This one looks suspicious because of the 24-hour deadline — but check the sender domain and link domain carefully.",flags:[{d:"green",t:'Real domain — @github.com is the official GitHub domain'},{d:"green",t:'Personal greeting — uses your actual GitHub username'},{d:"green",t:'Real link — goes to github.com (official domain), not a fake site'},{d:"green",t:'No password request — just asks you to click a verification link'},{d:"green",t:'Reassuring message — "If you did not request this, ignore it"'},{d:"green",t:'Context makes sense — sent after registering, which you actually did'}]},
+
+{from:"refund@incometax-gov-india.net",to:"user@gmail.com",subject:"Income Tax Refund of ₹18,500 Approved — Claim Now",body:`Dear Taxpayer,
+
+We are pleased to inform you that your Income Tax refund of ₹18,500 has been approved for the Assessment Year 2025-26.
+
+To receive your refund immediately, please update your bank details:
+
+Claim your refund here:
+http://incometax-refund-portal.xyz/claim
+
+You will need:
+• PAN Card number
+• Aadhaar number
+• Bank account number
+• Net banking password
+
+Your refund will expire if not claimed within 48 hours.
+
+Income Tax Department
+Government of India`,type:"phishing",diff:"hard",tip:"💡 Hint: The real Income Tax Department of India uses the domain incometax.gov.in — check this sender very carefully.",flags:[{d:"red",t:'Fake domain — incometax-gov-india.net is NOT incometax.gov.in (official domain)'},{d:"red",t:'Too good to be true — unexpected money refund out of nowhere'},{d:"red",t:'Asking for net banking password — government never asks for this'},{d:"red",t:'Suspicious link — incometax-refund-portal.xyz (government uses .gov.in)'},{d:"red",t:'Fake expiry — "refund expires in 48 hours" is fabricated pressure'},{d:"red",t:'Real IT refunds go directly to your pre-registered bank account — no action needed'}]},
+
+{from:"donotreply@zoom.us",to:"vennelasirikashyap@gmail.com",subject:"Your Zoom meeting recording is now available",body:`Hi Vennela,
+
+Your Zoom cloud recording from June 20, 2026 is now available.
+
+Meeting: Cybersecurity Internship Check-in
+Duration: 45 minutes
+Host: your.supervisor@company.com
+
+Access your recording:
+https://zoom.us/recording/your-meeting-id-here
+
+This recording will be available for 30 days.
+
+If you have questions about your recording, visit our Help Center at https://support.zoom.us
+
+Zoom Video Communications
+55 Almaden Blvd, San Jose, CA 95113`,type:"safe",diff:"medium",tip:"💡 Hint: Check both the sender domain and all the links in this email — where do they lead?",flags:[{d:"green",t:'Real domain — @zoom.us is the official Zoom domain'},{d:"green",t:'Personal greeting — uses your actual name "Vennela"'},{d:"green",t:'Specific meeting details — exact date, topic, and host email'},{d:"green",t:'Real links — both links go to zoom.us and support.zoom.us (official)'},{d:"green",t:'No urgency or threats — just informational with 30-day access note'},{d:"green",t:'Real company address — physical address at the bottom'}]}
+];
+
+let current=0,score=0,correct=0,answered=false,results=[];
+
+function loadEmail(){
+  const e=emails[current];
+  document.getElementById('e-from').textContent=e.from;
+  document.getElementById('e-to').textContent=e.to;
+  document.getElementById('e-subject').textContent=e.subject;
+  document.getElementById('e-body').textContent=e.body;
+  document.getElementById('tip-box').innerHTML=e.tip;
+  const d=document.getElementById('e-diff');
+  d.innerHTML='<span class="diff-badge diff-'+e.diff+'">'+e.diff+' difficulty</span>';
+  document.getElementById('email-num').textContent=(current+1)+'/10';
+  document.getElementById('prog-label').textContent='Email '+(current+1)+' of 10';
+  document.getElementById('prog').style.width=(current/10*100)+'%';
+  document.getElementById('result-box').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  document.querySelectorAll('.btn-safe,.btn-phish').forEach(b=>b.disabled=false);
+  answered=false;
+}
+
+function answer(choice){
+  if(answered)return;
+  answered=true;
+  const e=emails[current];
+  const isCorrect=choice===e.type;
+  if(isCorrect){score+=10;correct++;}
+  results.push({subject:e.subject,correct:isCorrect,type:e.type});
+  document.getElementById('score-val').textContent=score;
+  document.getElementById('correct-val').textContent=correct;
+  const rb=document.getElementById('result-box');
+  rb.className='result-box '+(isCorrect?'result-correct':'result-wrong');
+  rb.style.display='block';
+  document.getElementById('result-title').textContent=isCorrect?'✅ Correct! Well spotted!':'❌ Not quite — let\'s learn from this.';
+  document.getElementById('result-desc').textContent=e.type==='phishing'?'This was a phishing email. Here are the red flags you should notice:':'This was a legitimate email. Here is why it can be trusted:';
+  const fl=document.getElementById('flags-list');
+  fl.innerHTML='';
+  e.flags.forEach(f=>{
+    fl.innerHTML+='<div class="flag-item"><div class="flag-dot dot-'+f.d+'"></div><div>'+f.t+'</div></div>';
+  });
+  document.querySelectorAll('.btn-safe,.btn-phish').forEach(b=>b.disabled=true);
+  const nb=document.getElementById('next-btn');
+  nb.style.display='block';
+  nb.textContent=current<9?'Next Email →':'See My Results 🏆';
+}
+
+function nextEmail(){
+  current++;
+  if(current>=10){showFinal();return;}
+  loadEmail();
+}
+
+function showFinal(){
+  document.getElementById('game').style.display='none';
+  const fs=document.getElementById('final-screen');
+  fs.style.display='block';
+  document.getElementById('final-score').textContent=correct;
+  const icons=['😟','😕','🙂','😊','😎','🏆','🏆','🔥','🔥','⭐','🛡️'];
+  document.getElementById('final-icon').textContent=icons[correct]||'🛡️';
+  const msgs=[
+    'Keep practicing! Phishing attacks are getting smarter every day. Review the red flags carefully and try again — you will improve!',
+    'Good attempt! You are starting to recognize some patterns. Focus on always checking the sender domain first — that is the biggest clue.',
+    'Getting there! You caught several phishing emails. Remember: urgency + suspicious domain + password request = almost always phishing.',
+    'Solid performance! You have a developing eye for phishing. Always hover over links before clicking and check sender domains carefully.',
+    'Great work! You spotted most phishing attempts. You are well on your way to becoming a security-aware professional.',
+    'Excellent skills! Only one slipped past you. Keep practicing and you will achieve a perfect score. Share your knowledge with others!',
+    'Outstanding! You are a natural cybersecurity defender. Nearly perfect — phishing attackers would have a hard time fooling you!',
+    'Impressive! You caught almost everything. Your instincts are sharp — great job staying alert throughout all 10 scenarios.',
+    'Amazing performance! You only missed one. You are operating at a professional level of phishing awareness. Well done!',
+    'Near perfect! One tiny slip — remarkable performance overall. You are ready for real-world phishing awareness training.',
+    '🎉 PERFECT SCORE! You identified every single email correctly! You are a true cybersecurity champion. Excellent work!'
+  ];
+  document.getElementById('final-msg').textContent=msgs[correct]||msgs[10];
+  const sg=document.getElementById('summary-grid');
+  sg.innerHTML='';
+  results.forEach((r,i)=>{
+    sg.innerHTML+='<div class="summary-item '+(r.correct?'si-correct':'si-wrong')+'">'+(r.correct?'✅':'❌')+' Email '+(i+1)+': <span style="font-weight:400;font-size:12px;display:block;margin-top:2px;color:#8b949e">'+r.subject.substring(0,45)+'...</span></div>';
+  });
+}
+
+function restart(){
+  current=0;score=0;correct=0;answered=false;results=[];
+  document.getElementById('score-val').textContent=0;
+  document.getElementById('correct-val').textContent=0;
+  document.getElementById('game').style.display='block';
+  document.getElementById('final-screen').style.display='none';
+  loadEmail();
+}
+
+loadEmail();
+</script>
+
+
+</body></html>
